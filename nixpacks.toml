@@ -1,0 +1,22 @@
+# Vexlo 备选构建配置：Nixpacks
+# 优先级：Dockerfile 优先。仓库根目录有 Dockerfile 时，平台默认用它构建，
+# 本文件仅在平台忽略 Dockerfile、改走 Nixpacks 时作为兜底。
+# ⚠️ Nixpacks 路径未实测：首次部署请优先用 Dockerfile；如平台强制走 Nixpacks，
+# 请把构建日志发给我们再调。
+# 原理：构建阶段下载 Xray-core 官方 release（latest），启动时跑同一个
+# entrypoint.sh（把环境变量 UUID / WS_PATH / PORT 代入 config.json 模板再启动 xray）。
+
+[phases.setup]
+nixPkgs = ["curl", "unzip", "busybox"]
+
+[phases.install]
+cmds = [
+  "mkdir -p /app/bin",
+  "curl -Ls https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip -o /tmp/xray.zip",
+  "unzip -o /tmp/xray.zip -d /app/bin",
+  "chmod +x /app/bin/xray",
+  "cp config.json /app/config.json.template"
+]
+
+[start]
+cmd = "XRAY_BIN=/app/bin/xray sh entrypoint.sh"
